@@ -229,6 +229,25 @@ addresses, roles, severities and risk levels, setting names, workspace ids, `Mde
 api-version shapes. Checks warn about a deprecated plan turned on, an extension not documented for
 its plan, Plan 2 extensions on Plan 1, and a contact that notifies nobody or about nothing.
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `defender_security_contact_enabled` | `azapi_resource` | Set `isEnabled` to true, so that Defender for Cloud sends its emails to the security contact. |
+| `defender_security_contact_has_recipients` | `azapi_resource` | Give emails, or set state to On in `notificationsByRole` and list the roles (`notification_roles` in the Libre DevOps module), so that somebody is told about alerts. |
+| `defender_security_contact_gets_alerts` | `azapi_resource` | Add a source with `sourceType` Alert to `notificationsSources` (`alert_minimal_severity` other than Off in the Libre DevOps module), so that alerts are emailed. Ignore this if alerts reach your team another way, such as Microsoft Sentinel. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
